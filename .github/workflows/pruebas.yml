@@ -1,0 +1,30 @@
+name: Pruebas del MVP
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.16.0
+      - run: node --check public/app.js
+      - run: node --test
+  contenedor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - name: Comprobar la demo HTTP
+        run: |
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 --cookie-jar /tmp/demo-cookie http://localhost:3000/api/state
+          curl --fail --cookie /tmp/demo-cookie -H 'Origin: http://localhost:3000' -H 'Content-Type: application/json' -d '{}' http://localhost:3000/api/import | jq -e '.subs | length == 1'
+      - if: always()
+        run: docker compose down -v
