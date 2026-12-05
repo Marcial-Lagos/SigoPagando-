@@ -1,0 +1,10 @@
+{
+  "name": "sigopagando",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Panel local de suscripciones, avisos y órdenes autorizadas",
+  "license": "MIT",
+  "engines": { "node": ">=24.16.0 <25" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}
