@@ -94,7 +94,7 @@ Abre [http://localhost:3000](http://localhost:3000). La imagen fija Node 24.16.0
 node --test
 ```
 
-Las pruebas ejecutan el servidor HTTP, SQLite y los canales con transporte de prueba. Cubren importación duplicada, formatos y zonas, decisiones, revocación OAuth, aislamiento, relectura, borrado, concurrencia de entregas y resultados de cancelación. GitHub Actions ejecuta las pruebas en Linux y Windows y una comprobación HTTP del contenedor.
+Las pruebas ejecutan el servidor HTTP, SQLite y los canales con transporte de prueba. Cubren importación duplicada, formatos y zonas, decisiones, revocación OAuth, aislamiento, relectura, borrado, concurrencia de entregas y resultados de cancelación. GitHub Actions ejecuta la suite en Linux y Windows. En un tercer trabajo levanta el contenedor, espera su comprobación de disponibilidad y recorre la demo en Chrome con Playwright Core instalado únicamente para esa prueba.
 
 ## Límites de esta entrega
 
