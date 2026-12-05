@@ -114,6 +114,14 @@ test('el trabajador que despierta después del plazo registra fallo sin invocar 
   action('authorize',{confirm:true,when:'en una hora',outcome:'éxito'});set(sub.deadline);tick(db,id,{execute:()=>assert.fail()});
   assert.equal(order().state,'fallida');assert.equal(order().proof,null);
 });
+test('un aviso actualizado que cambia el plazo revoca la orden y reactiva el seguimiento',t=>{
+  const {db,id,action,order,sub,set,alerts}=setup(t);
+  action('authorize',{confirm:true,when:'en una hora',outcome:'éxito'});
+  importMails(db,id,'Demo',[{...fixture,received:START,body:fixture.body.replace('LS-270109','LS-AVISO').replace('01-13T15','01-12T15')}]);
+  assert.equal(order().state,'revocada');
+  assert.equal(db.prepare('SELECT decision FROM subs WHERE id=?').get(sub.id).decision,null);
+  set(START+DAY);tick(db,id);assert.equal(alerts()[0].stage,'first');
+});
 test('revocar y corregir fechas anulan órdenes programadas; otra cuenta no puede operar',t=>{
   const {db,id,sub,action,order,set}=setup(t),other=createAccount(db,'b',true);
   action('authorize',{confirm:true,when:'en una hora',outcome:'éxito'});

@@ -37,7 +37,7 @@ export function atomic(db, fn) {
 }
 export function createAccount(db, session, demo, id = randomUUID()) {
   db.prepare('INSERT INTO accounts(id,session,clock,prefs) VALUES(?,?,?,?)')
-    .run(id, session, demo ? START : null, JSON.stringify(defaults));
+    .run(id, session, demo ? START : null, JSON.stringify({...defaults,intensity:demo?'insistente':'simple'}));
   return id;
 }
 export function account(db, id) { return db.prepare('SELECT * FROM accounts WHERE id=?').get(id); }

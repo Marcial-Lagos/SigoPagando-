@@ -65,14 +65,19 @@ export function importMails(db, owner, source, messages) {
         const newCycle=charge!==null && s.charge!==null && charge>s.charge && m.received>=s.charge;
         const dl=p.deadline??(newCycle?null:s.deadline);
         const status=s.status==='observación' && (p.recurring || cadence)?'activa':s.status;
-        if (newCycle || (p.deadline!==null && p.deadline!==s.deadline) || charge!==s.charge)
-          db.prepare("UPDATE orders SET state='revocada' WHERE sub=? AND state='autorizada'").run(s.id);
+        const datesChanged=dl!==s.deadline || charge!==s.charge;
+        let resumeAlerts=newCycle;
+        if (datesChanged) {
+          const revoked=db.prepare("UPDATE orders SET state='revocada' WHERE sub=? AND state='autorizada'").run(s.id);
+          resumeAlerts ||= revoked.changes>0;
+          db.prepare("UPDATE alerts SET state='suprimido' WHERE sub=? AND cycle=? AND state='en cola'").run(s.id,s.cycle);
+        }
         db.prepare(`UPDATE subs SET amount=coalesce(?,amount),currency=coalesce(?,currency),freq=coalesce(?,freq),
           charge=?,certainty=?,deadline=?,limitCert=?,latest=?,status=?,cycle=cycle+?,
           edited=CASE WHEN ? THEN 0 ELSE edited END,confidence=?,
           decision=CASE WHEN ? THEN NULL ELSE decision END,snooze=CASE WHEN ? THEN NULL ELSE snooze END WHERE id=?`)
           .run(p.amount,p.currency,p.freq||cadence||null,charge,p.charge!==null?'confirmada':estimate!==null?'estimada':s.certainty,
-          dl,dl===null?'desconocida':'confirmada',m.received,status,+newCycle,+newCycle,p.recurring?'explícita':cadence?'inferida por repetición':s.confidence,+newCycle,+newCycle,s.id);
+          dl,dl===null?'desconocida':'confirmada',m.received,status,+newCycle,+newCycle,p.recurring?'explícita':cadence?'inferida por repetición':s.confidence,+resumeAlerts,+datesChanged,s.id);
       }
       db.prepare('INSERT INTO receipts VALUES(?,?,?,?,?)').run(owner,source,p.fingerprint,s.id,m.received);
       added++;
